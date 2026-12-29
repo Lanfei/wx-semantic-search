@@ -1,6 +1,6 @@
 services:
   db:
-    image: pgvector/pgvector:pg18
+    image: pgvector/pgvector:pg19
     restart: unless-stopped
     environment:
       POSTGRES_DB: wx_semantic_search
