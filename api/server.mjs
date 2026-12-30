@@ -35,7 +35,8 @@ pool.on("error", (error) => {
 });
 
 const MAX_BODY = 10_000_000;
-const EMBED_TIMEOUT_MS = 30_000;
+const EMBED_TIMEOUT_MS = 60_000;
+const EMBED_BATCH_SIZE = 64;
 
 function keyOk(header) {
   const match = /^Bearer (.+)$/.exec(header || "");
@@ -92,6 +93,15 @@ async function readJson(req) {
 }
 
 async function embed(texts) {
+  const vectors = [];
+  for (let i = 0; i < texts.length; i += EMBED_BATCH_SIZE) {
+    const chunk = await embedBatch(texts.slice(i, i + EMBED_BATCH_SIZE));
+    vectors.push(...chunk);
+  }
+  return vectors;
+}
+
+async function embedBatch(texts) {
   const base = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const response = await fetch(`${base}/embeddings`, {
     method: "POST",
